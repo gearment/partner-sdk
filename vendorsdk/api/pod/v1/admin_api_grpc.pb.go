@@ -38,6 +38,7 @@ const (
 	OrderAdminAPI_StaffPreCheckMarkFulfilled_FullMethodName             = "/api.pod.v1.OrderAdminAPI/StaffPreCheckMarkFulfilled"
 	OrderAdminAPI_StaffListOrder_FullMethodName                         = "/api.pod.v1.OrderAdminAPI/StaffListOrder"
 	OrderAdminAPI_StaffListOrderActionRequest_FullMethodName            = "/api.pod.v1.OrderAdminAPI/StaffListOrderActionRequest"
+	OrderAdminAPI_StaffExportOrderActionRequestsStream_FullMethodName   = "/api.pod.v1.OrderAdminAPI/StaffExportOrderActionRequestsStream"
 	OrderAdminAPI_StaffSearchMultiTypeOrder_FullMethodName              = "/api.pod.v1.OrderAdminAPI/StaffSearchMultiTypeOrder"
 	OrderAdminAPI_StaffGetOrder_FullMethodName                          = "/api.pod.v1.OrderAdminAPI/StaffGetOrder"
 	OrderAdminAPI_StaffGetOrderProductionPanel_FullMethodName           = "/api.pod.v1.OrderAdminAPI/StaffGetOrderProductionPanel"
@@ -99,6 +100,7 @@ type OrderAdminAPIClient interface {
 	StaffPreCheckMarkFulfilled(ctx context.Context, in *StaffPreCheckMarkFulfilledRequest, opts ...grpc.CallOption) (*StaffPreCheckMarkFulfilledResponse, error)
 	StaffListOrder(ctx context.Context, in *StaffListOrderRequest, opts ...grpc.CallOption) (*StaffListOrderResponse, error)
 	StaffListOrderActionRequest(ctx context.Context, in *StaffListOrderActionRequestRequest, opts ...grpc.CallOption) (*StaffListOrderActionRequestResponse, error)
+	StaffExportOrderActionRequestsStream(ctx context.Context, in *StaffExportOrderActionRequestsStreamRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[StaffExportOrderActionRequestsStreamResponse], error)
 	StaffSearchMultiTypeOrder(ctx context.Context, in *StaffSearchMultiTypeOrderRequest, opts ...grpc.CallOption) (*StaffSearchMultiTypeOrderResponse, error)
 	StaffGetOrder(ctx context.Context, in *StaffGetOrderRequest, opts ...grpc.CallOption) (*StaffGetOrderResponse, error)
 	// Read-only production view of an order, read from the system that produces it (the CRM today).
@@ -326,6 +328,25 @@ func (c *orderAdminAPIClient) StaffListOrderActionRequest(ctx context.Context, i
 	}
 	return out, nil
 }
+
+func (c *orderAdminAPIClient) StaffExportOrderActionRequestsStream(ctx context.Context, in *StaffExportOrderActionRequestsStreamRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[StaffExportOrderActionRequestsStreamResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &OrderAdminAPI_ServiceDesc.Streams[0], OrderAdminAPI_StaffExportOrderActionRequestsStream_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[StaffExportOrderActionRequestsStreamRequest, StaffExportOrderActionRequestsStreamResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type OrderAdminAPI_StaffExportOrderActionRequestsStreamClient = grpc.ServerStreamingClient[StaffExportOrderActionRequestsStreamResponse]
 
 func (c *orderAdminAPIClient) StaffSearchMultiTypeOrder(ctx context.Context, in *StaffSearchMultiTypeOrderRequest, opts ...grpc.CallOption) (*StaffSearchMultiTypeOrderResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
@@ -719,6 +740,7 @@ type OrderAdminAPIServer interface {
 	StaffPreCheckMarkFulfilled(context.Context, *StaffPreCheckMarkFulfilledRequest) (*StaffPreCheckMarkFulfilledResponse, error)
 	StaffListOrder(context.Context, *StaffListOrderRequest) (*StaffListOrderResponse, error)
 	StaffListOrderActionRequest(context.Context, *StaffListOrderActionRequestRequest) (*StaffListOrderActionRequestResponse, error)
+	StaffExportOrderActionRequestsStream(*StaffExportOrderActionRequestsStreamRequest, grpc.ServerStreamingServer[StaffExportOrderActionRequestsStreamResponse]) error
 	StaffSearchMultiTypeOrder(context.Context, *StaffSearchMultiTypeOrderRequest) (*StaffSearchMultiTypeOrderResponse, error)
 	StaffGetOrder(context.Context, *StaffGetOrderRequest) (*StaffGetOrderResponse, error)
 	// Read-only production view of an order, read from the system that produces it (the CRM today).
@@ -819,6 +841,9 @@ func (UnimplementedOrderAdminAPIServer) StaffListOrder(context.Context, *StaffLi
 }
 func (UnimplementedOrderAdminAPIServer) StaffListOrderActionRequest(context.Context, *StaffListOrderActionRequestRequest) (*StaffListOrderActionRequestResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method StaffListOrderActionRequest not implemented")
+}
+func (UnimplementedOrderAdminAPIServer) StaffExportOrderActionRequestsStream(*StaffExportOrderActionRequestsStreamRequest, grpc.ServerStreamingServer[StaffExportOrderActionRequestsStreamResponse]) error {
+	return status.Errorf(codes.Unimplemented, "method StaffExportOrderActionRequestsStream not implemented")
 }
 func (UnimplementedOrderAdminAPIServer) StaffSearchMultiTypeOrder(context.Context, *StaffSearchMultiTypeOrderRequest) (*StaffSearchMultiTypeOrderResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method StaffSearchMultiTypeOrder not implemented")
@@ -1274,6 +1299,17 @@ func _OrderAdminAPI_StaffListOrderActionRequest_Handler(srv interface{}, ctx con
 	}
 	return interceptor(ctx, in, info, handler)
 }
+
+func _OrderAdminAPI_StaffExportOrderActionRequestsStream_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(StaffExportOrderActionRequestsStreamRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(OrderAdminAPIServer).StaffExportOrderActionRequestsStream(m, &grpc.GenericServerStream[StaffExportOrderActionRequestsStreamRequest, StaffExportOrderActionRequestsStreamResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type OrderAdminAPI_StaffExportOrderActionRequestsStreamServer = grpc.ServerStreamingServer[StaffExportOrderActionRequestsStreamResponse]
 
 func _OrderAdminAPI_StaffSearchMultiTypeOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StaffSearchMultiTypeOrderRequest)
@@ -2169,6 +2205,12 @@ var OrderAdminAPI_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _OrderAdminAPI_StaffGetTeamOrderMetrics_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "StaffExportOrderActionRequestsStream",
+			Handler:       _OrderAdminAPI_StaffExportOrderActionRequestsStream_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "api/pod/v1/admin_api.proto",
 }
