@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	MediaAdminManagement_StaffListDesign_FullMethodName                 = "/api.studio.v1.MediaAdminManagement/StaffListDesign"
 	MediaAdminManagement_StaffDownloadTeamMedia_FullMethodName          = "/api.studio.v1.MediaAdminManagement/StaffDownloadTeamMedia"
 	MediaAdminManagement_StaffUploadTeamMedia_FullMethodName            = "/api.studio.v1.MediaAdminManagement/StaffUploadTeamMedia"
 	MediaAdminManagement_StaffUploadTeamDocument_FullMethodName         = "/api.studio.v1.MediaAdminManagement/StaffUploadTeamDocument"
@@ -32,6 +33,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type MediaAdminManagementClient interface {
+	StaffListDesign(ctx context.Context, in *StaffListDesignRequest, opts ...grpc.CallOption) (*StaffListDesignResponse, error)
 	StaffDownloadTeamMedia(ctx context.Context, in *StaffDownloadTeamMediaRequest, opts ...grpc.CallOption) (*StaffDownloadTeamMediaResponse, error)
 	StaffUploadTeamMedia(ctx context.Context, in *StaffUploadTeamMediaRequest, opts ...grpc.CallOption) (*StaffUploadTeamMediaResponse, error)
 	StaffUploadTeamDocument(ctx context.Context, in *StaffUploadTeamDocumentRequest, opts ...grpc.CallOption) (*StaffUploadTeamDocumentResponse, error)
@@ -47,6 +49,16 @@ type mediaAdminManagementClient struct {
 
 func NewMediaAdminManagementClient(cc grpc.ClientConnInterface) MediaAdminManagementClient {
 	return &mediaAdminManagementClient{cc}
+}
+
+func (c *mediaAdminManagementClient) StaffListDesign(ctx context.Context, in *StaffListDesignRequest, opts ...grpc.CallOption) (*StaffListDesignResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StaffListDesignResponse)
+	err := c.cc.Invoke(ctx, MediaAdminManagement_StaffListDesign_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *mediaAdminManagementClient) StaffDownloadTeamMedia(ctx context.Context, in *StaffDownloadTeamMediaRequest, opts ...grpc.CallOption) (*StaffDownloadTeamMediaResponse, error) {
@@ -123,6 +135,7 @@ func (c *mediaAdminManagementClient) StaffUploadCatalogOptionMedia(ctx context.C
 // All implementations should embed UnimplementedMediaAdminManagementServer
 // for forward compatibility.
 type MediaAdminManagementServer interface {
+	StaffListDesign(context.Context, *StaffListDesignRequest) (*StaffListDesignResponse, error)
 	StaffDownloadTeamMedia(context.Context, *StaffDownloadTeamMediaRequest) (*StaffDownloadTeamMediaResponse, error)
 	StaffUploadTeamMedia(context.Context, *StaffUploadTeamMediaRequest) (*StaffUploadTeamMediaResponse, error)
 	StaffUploadTeamDocument(context.Context, *StaffUploadTeamDocumentRequest) (*StaffUploadTeamDocumentResponse, error)
@@ -139,6 +152,9 @@ type MediaAdminManagementServer interface {
 // pointer dereference when methods are called.
 type UnimplementedMediaAdminManagementServer struct{}
 
+func (UnimplementedMediaAdminManagementServer) StaffListDesign(context.Context, *StaffListDesignRequest) (*StaffListDesignResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method StaffListDesign not implemented")
+}
 func (UnimplementedMediaAdminManagementServer) StaffDownloadTeamMedia(context.Context, *StaffDownloadTeamMediaRequest) (*StaffDownloadTeamMediaResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method StaffDownloadTeamMedia not implemented")
 }
@@ -178,6 +194,24 @@ func RegisterMediaAdminManagementServer(s grpc.ServiceRegistrar, srv MediaAdminM
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&MediaAdminManagement_ServiceDesc, srv)
+}
+
+func _MediaAdminManagement_StaffListDesign_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StaffListDesignRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MediaAdminManagementServer).StaffListDesign(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MediaAdminManagement_StaffListDesign_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MediaAdminManagementServer).StaffListDesign(ctx, req.(*StaffListDesignRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _MediaAdminManagement_StaffDownloadTeamMedia_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -313,6 +347,10 @@ var MediaAdminManagement_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "api.studio.v1.MediaAdminManagement",
 	HandlerType: (*MediaAdminManagementServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "StaffListDesign",
+			Handler:    _MediaAdminManagement_StaffListDesign_Handler,
+		},
 		{
 			MethodName: "StaffDownloadTeamMedia",
 			Handler:    _MediaAdminManagement_StaffDownloadTeamMedia_Handler,
