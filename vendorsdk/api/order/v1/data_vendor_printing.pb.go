@@ -91,7 +91,9 @@ func (VendorPrintingOption_PrintLocationCode) EnumDescriptor() ([]byte, []int) {
 
 type VendorPrintingOption struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Print location on the product (required)
+	// Print location on the product. HTTP v3 draft requests also accept catalog
+	// codes such as "front" and "inside_label"; the JSON gateway normalizes them
+	// to these enum values before protobuf decoding.
 	PrintLocationCode VendorPrintingOption_PrintLocationCode `protobuf:"varint,1,opt,name=print_location_code,json=printLocationCode,proto3,enum=api.order.v1.VendorPrintingOption_PrintLocationCode" json:"print_location_code,omitempty"`
 	// Design file URL (PNG, JPEG, or PDF format)
 	DesignUrl     string `protobuf:"bytes,2,opt,name=design_url,json=designUrl,proto3" json:"design_url,omitempty"`

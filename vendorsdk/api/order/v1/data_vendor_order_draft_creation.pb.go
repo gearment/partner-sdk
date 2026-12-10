@@ -676,7 +676,9 @@ type VendorOrderDraftCreationParams_LineItem struct {
 	LegacyId int64 `protobuf:"varint,2,opt,name=legacy_id,json=legacyId,proto3" json:"legacy_id,omitempty"`
 	// Quantity to order (1-1000)
 	Quantity int32 `protobuf:"varint,3,opt,name=quantity,proto3" json:"quantity,omitempty"`
-	// Printing options (at least 1 required, must include front or back)
+	// Printing options (at least 1 required, including front, pocket, back, or whole).
+	// Use location_code values from catalog product.print_locations[].code and
+	// check the selected print_type's supported_print_types.print_locations.
 	PrintingOptions []*VendorOrderDraftCreationParams_PrintingOption `protobuf:"bytes,4,rep,name=printing_options,json=printingOptions,proto3" json:"printing_options,omitempty"`
 	// Barcode URL for inventory tracking (optional)
 	BarcodeUrl    string `protobuf:"bytes,5,opt,name=barcode_url,json=barcodeUrl,proto3" json:"barcode_url,omitempty"`
@@ -751,7 +753,9 @@ func (x *VendorOrderDraftCreationParams_LineItem) GetBarcodeUrl() string {
 
 type VendorOrderDraftCreationParams_PrintingOption struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Print location on product
+	// Catalog product.print_locations[].code for this design, such as "front",
+	// "inside_label", or "outside_label". Legacy PRINT_LOCATION_CODE_* names
+	// remain accepted. Do not send the catalog's numeric location_id.
 	LocationCode VendorPrintingOption_PrintLocationCode `protobuf:"varint,1,opt,name=location_code,json=locationCode,proto3,enum=api.order.v1.VendorPrintingOption_PrintLocationCode" json:"location_code,omitempty"`
 	// Design file URL (PNG, JPEG, or PDF)
 	Url           string `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`

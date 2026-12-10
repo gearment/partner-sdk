@@ -89,13 +89,15 @@ type VendorCatalog struct {
 	ProductName string `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
 	// Product main image URL
 	ProductAvatarUrl string `protobuf:"bytes,3,opt,name=product_avatar_url,json=productAvatarUrl,proto3" json:"product_avatar_url,omitempty"`
-	// Available print locations for this product
+	// Available print locations for this product. Use each code, not location_id,
+	// as an order draft printing_options[].location_code value.
 	PrintLocations []*VendorCatalogPrintLocation `protobuf:"bytes,4,rep,name=print_locations,json=printLocations,proto3" json:"print_locations,omitempty"`
 	// Available variants (size/color combinations)
 	Variants []*VendorCatalogVariant `protobuf:"bytes,5,rep,name=variants,proto3" json:"variants,omitempty"`
 	// Legacy product ID (for backward compatibility)
 	LegacyProductId int32 `protobuf:"varint,6,opt,name=legacy_product_id,json=legacyProductId,proto3" json:"legacy_product_id,omitempty"`
-	// Supported print types and their allowed print locations.
+	// Supported print types and their allowed print locations. For an apparel
+	// order, choose a print_type and only use codes listed for that type.
 	// Empty for non-apparel products.
 	SupportedPrintTypes []*VendorCatalogSupportedPrintType `protobuf:"bytes,7,rep,name=supported_print_types,json=supportedPrintTypes,proto3" json:"supported_print_types,omitempty"`
 	unknownFields       protoimpl.UnknownFields
@@ -185,7 +187,8 @@ type VendorCatalogSupportedPrintType struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Print type code (e.g., "dtg", "dtf").
 	PrintType string `protobuf:"bytes,1,opt,name=print_type,json=printType,proto3" json:"print_type,omitempty"`
-	// Print locations supported by this print type.
+	// Print location codes supported by this print type. These use the same
+	// values as VendorCatalogPrintLocation.code.
 	PrintLocations []string `protobuf:"bytes,2,rep,name=print_locations,json=printLocations,proto3" json:"print_locations,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -257,7 +260,8 @@ type VendorCatalogVariant struct {
 	NetPrice *v1.Money `protobuf:"bytes,15,opt,name=net_price,json=netPrice,proto3" json:"net_price,omitempty"`
 	// Stock availability status
 	StockLabel VendorCatalogVariantStockLabel `protobuf:"varint,9,opt,name=stock_label,json=stockLabel,proto3,enum=api.catalog.v1.VendorCatalogVariantStockLabel" json:"stock_label,omitempty"`
-	// Parent product information
+	// Parent product information, including print_locations and
+	// supported_print_types. Read product.print_locations[].code for this variant.
 	Product *VendorCatalog `protobuf:"bytes,10,opt,name=product,proto3" json:"product,omitempty"`
 	// Legacy variant ID (for backward compatibility)
 	LegacyVariantId int32 `protobuf:"varint,11,opt,name=legacy_variant_id,json=legacyVariantId,proto3" json:"legacy_variant_id,omitempty"`
@@ -605,11 +609,14 @@ func (x *VendorCatalogShippingFeeService) GetShippingService() string {
 
 type VendorCatalogPrintLocation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Print location code (e.g., "front", "back", "pocket")
+	// Customer-facing print location code. Values include "front", "back",
+	// "pocket", "left_sleeve", "right_sleeve", "inside_label", "outside_label",
+	// and "whole" when supported by the product. Send this exact code in an
+	// order draft's printing_options[].location_code; no enum-name conversion is needed.
 	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
 	// Print location display name
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// Internal location ID
+	// Internal location ID. Do not use this as the order draft location_code.
 	LocationId    int32 `protobuf:"varint,3,opt,name=location_id,json=locationId,proto3" json:"location_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

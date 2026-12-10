@@ -32,8 +32,8 @@ const (
 // VendorCatalogAPI provides access to product catalog and inventory management.
 // Use these endpoints to browse available products, check stock status, and get product details.
 //
-// Base URL: https://api.gearment.com/
-// Authentication: API Key (header: X-API-Key, X-API-Secret)
+// Base URL: https://apiv2.gearment.com/integration-handler
+// Authentication: X-Gearment-Client-Key and X-Gearment-Client-Secret headers.
 type VendorCatalogAPIClient interface {
 	// List all available products in the catalog
 	//
@@ -43,6 +43,12 @@ type VendorCatalogAPIClient interface {
 	//   - Product listings with base information
 	//   - Available variants for each product
 	//   - Pricing and printing options
+	//
+	// Print locations: read data[].print_locations[].code for each product.
+	// The code (for example, "front" or "inside_label") can be sent directly as
+	// data.line_items[].printing_options[].location_code when creating an order draft.
+	// For apparel, also check data[].supported_print_types: the selected print_type
+	// must list each requested code in its print_locations array.
 	//
 	// Use cases:
 	//   - Build product catalog in your system
@@ -59,6 +65,11 @@ type VendorCatalogAPIClient interface {
 	//   - Stock availability
 	//   - Print area specifications
 	//
+	// Print locations: use data[].product.print_locations[].code for the chosen
+	// variant_id. The same product object includes supported_print_types, whose
+	// print_locations array limits which codes are valid for each print_type.
+	// Send a supported code directly in the order draft's printing_options[].location_code.
+	//
 	// Use cases:
 	//   - Get variant-specific pricing
 	//   - Check size/color availability
@@ -68,9 +79,11 @@ type VendorCatalogAPIClient interface {
 	//
 	// GET /api/v3/catalog/variants/stock
 	//
-	// Returns:
-	//   - Stock status: in_stock, out_of_stock, discontinued, temporarily_unavailable
-	//   - Expected restock date (if applicable)
+	// Returns the same variant response shape as GET /api/v3/catalog/variants.
+	// Read data[].stock_label for availability and
+	// data[].product.print_locations[].code for the product's print locations.
+	// Check data[].product.supported_print_types before using a code with a
+	// specific order print_type. Stock status does not determine print locations.
 	//
 	// Use cases:
 	//   - Verify stock before order placement
@@ -147,8 +160,8 @@ func (c *vendorCatalogAPIClient) VendorGetCatalogShippingFee(ctx context.Context
 // VendorCatalogAPI provides access to product catalog and inventory management.
 // Use these endpoints to browse available products, check stock status, and get product details.
 //
-// Base URL: https://api.gearment.com/
-// Authentication: API Key (header: X-API-Key, X-API-Secret)
+// Base URL: https://apiv2.gearment.com/integration-handler
+// Authentication: X-Gearment-Client-Key and X-Gearment-Client-Secret headers.
 type VendorCatalogAPIServer interface {
 	// List all available products in the catalog
 	//
@@ -158,6 +171,12 @@ type VendorCatalogAPIServer interface {
 	//   - Product listings with base information
 	//   - Available variants for each product
 	//   - Pricing and printing options
+	//
+	// Print locations: read data[].print_locations[].code for each product.
+	// The code (for example, "front" or "inside_label") can be sent directly as
+	// data.line_items[].printing_options[].location_code when creating an order draft.
+	// For apparel, also check data[].supported_print_types: the selected print_type
+	// must list each requested code in its print_locations array.
 	//
 	// Use cases:
 	//   - Build product catalog in your system
@@ -174,6 +193,11 @@ type VendorCatalogAPIServer interface {
 	//   - Stock availability
 	//   - Print area specifications
 	//
+	// Print locations: use data[].product.print_locations[].code for the chosen
+	// variant_id. The same product object includes supported_print_types, whose
+	// print_locations array limits which codes are valid for each print_type.
+	// Send a supported code directly in the order draft's printing_options[].location_code.
+	//
 	// Use cases:
 	//   - Get variant-specific pricing
 	//   - Check size/color availability
@@ -183,9 +207,11 @@ type VendorCatalogAPIServer interface {
 	//
 	// GET /api/v3/catalog/variants/stock
 	//
-	// Returns:
-	//   - Stock status: in_stock, out_of_stock, discontinued, temporarily_unavailable
-	//   - Expected restock date (if applicable)
+	// Returns the same variant response shape as GET /api/v3/catalog/variants.
+	// Read data[].stock_label for availability and
+	// data[].product.print_locations[].code for the product's print locations.
+	// Check data[].product.supported_print_types before using a code with a
+	// specific order print_type. Stock status does not determine print locations.
 	//
 	// Use cases:
 	//   - Verify stock before order placement

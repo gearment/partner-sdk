@@ -37,10 +37,10 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
 // VendorOrderAPI provides comprehensive order management capabilities for vendors.
-// All endpoints require authentication via X-API-Key and X-API-Secret headers.
+// V3 endpoints require X-Gearment-Client-Key and X-Gearment-Client-Secret headers.
 //
-// Base URL: https://api.gearment.com/
-// Authentication: API Key (header: X-API-Key, X-API-Secret)
+// Base URL: https://apiv2.gearment.com/integration-handler
+// Authentication: X-Gearment-Client-Key and X-Gearment-Client-Secret headers.
 type VendorOrderAPIClient interface {
 	// List orders with filtering and pagination
 	//
@@ -64,6 +64,15 @@ type VendorOrderAPIClient interface {
 	// POST /api/v3/orders/draft
 	// Content-Type: application/json
 	//
+	// Use the variant_id from GET /api/v3/catalog/variants or /variants/stock.
+	// For each design, set data.line_items[].printing_options[].location_code
+	// to a code from data[].product.print_locations[].code, such as "front",
+	// "inside_label", or "outside_label". Check supported_print_types for the
+	// selected print_type. Existing PRINT_LOCATION_CODE_* values also work.
+	// A line item must include front, pocket, back, or whole; labels alone are
+	// not sufficient. For G5000 apparel with both labels, use print_type "DTF"
+	// and include a main print location supported by that variant.
+	//
 	// Use cases:
 	//   - Place new orders programmatically
 	//   - Bulk order creation
@@ -73,6 +82,9 @@ type VendorOrderAPIClient interface {
 	//
 	// POST /api/v3/orders/draft/labeled
 	// Content-Type: application/json
+	//
+	// The same catalog print-location codes accepted by POST /api/v3/orders/draft
+	// are accepted in data.line_items[].printing_options[].location_code here.
 	//
 	// Use cases:
 	//   - Use your own shipping account
@@ -272,10 +284,10 @@ func (c *vendorOrderAPIClient) VendorGetOrderDraft(ctx context.Context, in *Vend
 // for forward compatibility.
 //
 // VendorOrderAPI provides comprehensive order management capabilities for vendors.
-// All endpoints require authentication via X-API-Key and X-API-Secret headers.
+// V3 endpoints require X-Gearment-Client-Key and X-Gearment-Client-Secret headers.
 //
-// Base URL: https://api.gearment.com/
-// Authentication: API Key (header: X-API-Key, X-API-Secret)
+// Base URL: https://apiv2.gearment.com/integration-handler
+// Authentication: X-Gearment-Client-Key and X-Gearment-Client-Secret headers.
 type VendorOrderAPIServer interface {
 	// List orders with filtering and pagination
 	//
@@ -299,6 +311,15 @@ type VendorOrderAPIServer interface {
 	// POST /api/v3/orders/draft
 	// Content-Type: application/json
 	//
+	// Use the variant_id from GET /api/v3/catalog/variants or /variants/stock.
+	// For each design, set data.line_items[].printing_options[].location_code
+	// to a code from data[].product.print_locations[].code, such as "front",
+	// "inside_label", or "outside_label". Check supported_print_types for the
+	// selected print_type. Existing PRINT_LOCATION_CODE_* values also work.
+	// A line item must include front, pocket, back, or whole; labels alone are
+	// not sufficient. For G5000 apparel with both labels, use print_type "DTF"
+	// and include a main print location supported by that variant.
+	//
 	// Use cases:
 	//   - Place new orders programmatically
 	//   - Bulk order creation
@@ -308,6 +329,9 @@ type VendorOrderAPIServer interface {
 	//
 	// POST /api/v3/orders/draft/labeled
 	// Content-Type: application/json
+	//
+	// The same catalog print-location codes accepted by POST /api/v3/orders/draft
+	// are accepted in data.line_items[].printing_options[].location_code here.
 	//
 	// Use cases:
 	//   - Use your own shipping account
