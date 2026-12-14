@@ -19,7 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	VendorWalletAPI_VendorGetWallet_FullMethodName = "/api.order.v1.VendorWalletAPI/VendorGetWallet"
+	VendorWalletAPI_VendorGetWallet_FullMethodName  = "/api.order.v1.VendorWalletAPI/VendorGetWallet"
+	VendorWalletAPI_VendorGetBalance_FullMethodName = "/api.order.v1.VendorWalletAPI/VendorGetBalance"
 )
 
 // VendorWalletAPIClient is the client API for VendorWalletAPI service.
@@ -27,6 +28,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type VendorWalletAPIClient interface {
 	VendorGetWallet(ctx context.Context, in *VendorGetWalletRequest, opts ...grpc.CallOption) (*VendorGetWalletResponse, error)
+	VendorGetBalance(ctx context.Context, in *VendorGetBalanceRequest, opts ...grpc.CallOption) (*VendorGetBalanceResponse, error)
 }
 
 type vendorWalletAPIClient struct {
@@ -47,11 +49,22 @@ func (c *vendorWalletAPIClient) VendorGetWallet(ctx context.Context, in *VendorG
 	return out, nil
 }
 
+func (c *vendorWalletAPIClient) VendorGetBalance(ctx context.Context, in *VendorGetBalanceRequest, opts ...grpc.CallOption) (*VendorGetBalanceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VendorGetBalanceResponse)
+	err := c.cc.Invoke(ctx, VendorWalletAPI_VendorGetBalance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // VendorWalletAPIServer is the server API for VendorWalletAPI service.
 // All implementations should embed UnimplementedVendorWalletAPIServer
 // for forward compatibility.
 type VendorWalletAPIServer interface {
 	VendorGetWallet(context.Context, *VendorGetWalletRequest) (*VendorGetWalletResponse, error)
+	VendorGetBalance(context.Context, *VendorGetBalanceRequest) (*VendorGetBalanceResponse, error)
 }
 
 // UnimplementedVendorWalletAPIServer should be embedded to have
@@ -63,6 +76,9 @@ type UnimplementedVendorWalletAPIServer struct{}
 
 func (UnimplementedVendorWalletAPIServer) VendorGetWallet(context.Context, *VendorGetWalletRequest) (*VendorGetWalletResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method VendorGetWallet not implemented")
+}
+func (UnimplementedVendorWalletAPIServer) VendorGetBalance(context.Context, *VendorGetBalanceRequest) (*VendorGetBalanceResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method VendorGetBalance not implemented")
 }
 func (UnimplementedVendorWalletAPIServer) testEmbeddedByValue() {}
 
@@ -102,6 +118,24 @@ func _VendorWalletAPI_VendorGetWallet_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VendorWalletAPI_VendorGetBalance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VendorGetBalanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VendorWalletAPIServer).VendorGetBalance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VendorWalletAPI_VendorGetBalance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VendorWalletAPIServer).VendorGetBalance(ctx, req.(*VendorGetBalanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // VendorWalletAPI_ServiceDesc is the grpc.ServiceDesc for VendorWalletAPI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -112,6 +146,10 @@ var VendorWalletAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "VendorGetWallet",
 			Handler:    _VendorWalletAPI_VendorGetWallet_Handler,
+		},
+		{
+			MethodName: "VendorGetBalance",
+			Handler:    _VendorWalletAPI_VendorGetBalance_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

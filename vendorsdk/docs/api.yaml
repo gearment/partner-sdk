@@ -1640,6 +1640,31 @@ paths:
           $ref: '#/components/responses/InternalError'
       security: []
       parameters: []
+  /api/v3/balance:
+    get:
+      tags:
+        - api.order.v1.VendorWalletAPI
+      summary: Get Wallet and G-Credit Balance
+      operationId: api.order.v1.VendorWalletAPI.VendorGetBalance
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.order.v1.VendorGetBalanceResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+      security: []
+      parameters: []
   /api/v3/wallet:
     get:
       tags:
@@ -5952,6 +5977,72 @@ components:
             Populated only when covered is false. `uncovered_zip` is the same reason
              code reported on an order that was moved to Standard.
       title: VendorEconomyCoverageZip
+      additionalProperties: false
+    api.order.v1.VendorBalance:
+      type: object
+      properties:
+        currencyCode:
+          type: string
+          title: currency_code
+        wallet:
+          title: wallet
+          $ref: '#/components/schemas/api.order.v1.VendorBalanceWallet'
+        credit:
+          title: credit
+          $ref: '#/components/schemas/api.order.v1.VendorCreditBalance'
+      title: VendorBalance
+      additionalProperties: false
+    api.order.v1.VendorBalanceWallet:
+      type: object
+      properties:
+        currency_code:
+          type: string
+          title: currency_code
+        balance:
+          title: balance
+          $ref: '#/components/schemas/common.type.v1.Money'
+        held:
+          title: held
+          $ref: '#/components/schemas/common.type.v1.Money'
+        available:
+          title: available
+          $ref: '#/components/schemas/common.type.v1.Money'
+      title: VendorBalanceWallet
+      additionalProperties: false
+      description: "Unlike the legacy VendorWallet response, these Money fields use standard\n nanos (billionths\
+        \ of a currency unit)."
+    api.order.v1.VendorCreditBalance:
+      type: object
+      properties:
+        limit:
+          title: limit
+          $ref: '#/components/schemas/common.type.v1.Money'
+        available:
+          title: available
+          description: The amount currently available to spend, including extra balance.
+          $ref: '#/components/schemas/common.type.v1.Money'
+        extraBalance:
+          title: extra_balance
+          description: The extra balance component already included in available.
+          $ref: '#/components/schemas/common.type.v1.Money'
+        status:
+          type: string
+          title: status
+      title: VendorCreditBalance
+      additionalProperties: false
+    api.order.v1.VendorGetBalanceResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          title: status
+        message:
+          type: string
+          title: message
+        data:
+          title: data
+          $ref: '#/components/schemas/api.order.v1.VendorBalance'
+      title: VendorGetBalanceResponse
       additionalProperties: false
     api.order.v1.VendorGetWalletResponse:
       type: object
