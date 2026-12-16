@@ -31,6 +31,8 @@ const (
 	NotificationInternalAPI_InternalSendTokenStoreExpiredEmail_FullMethodName        = "/api.notification.v1.NotificationInternalAPI/InternalSendTokenStoreExpiredEmail"
 	NotificationInternalAPI_InternalSendWelcomeUserEmail_FullMethodName              = "/api.notification.v1.NotificationInternalAPI/InternalSendWelcomeUserEmail"
 	NotificationInternalAPI_InternalSendCreditUtilizationAlertEmail_FullMethodName   = "/api.notification.v1.NotificationInternalAPI/InternalSendCreditUtilizationAlertEmail"
+	NotificationInternalAPI_InternalSendLowWalletBalanceAlertEmail_FullMethodName    = "/api.notification.v1.NotificationInternalAPI/InternalSendLowWalletBalanceAlertEmail"
+	NotificationInternalAPI_InternalSendLowCreditBalanceAlertEmail_FullMethodName    = "/api.notification.v1.NotificationInternalAPI/InternalSendLowCreditBalanceAlertEmail"
 	NotificationInternalAPI_InternalSendOrderPaymentFailedEmail_FullMethodName       = "/api.notification.v1.NotificationInternalAPI/InternalSendOrderPaymentFailedEmail"
 	NotificationInternalAPI_InternalSendEconomyCoverageHoldEmail_FullMethodName      = "/api.notification.v1.NotificationInternalAPI/InternalSendEconomyCoverageHoldEmail"
 	NotificationInternalAPI_InternalSendPaymentResolutionBlockedEmail_FullMethodName = "/api.notification.v1.NotificationInternalAPI/InternalSendPaymentResolutionBlockedEmail"
@@ -41,6 +43,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type NotificationInternalAPIClient interface {
+	// Store an unread inbox message for one user. Does not send push or email.
 	InternalSendInbox(ctx context.Context, in *InternalSendInboxRequest, opts ...grpc.CallOption) (*InternalSendInboxResponse, error)
 	InternalSendTeamInvitationEmail(ctx context.Context, in *InternalSendTeamInvitationEmailRequest, opts ...grpc.CallOption) (*InternalSendTeamInvitationEmailResponse, error)
 	InternalSendVerificationEmail(ctx context.Context, in *InternalSendVerificationEmailRequest, opts ...grpc.CallOption) (*InternalSendVerificationEmailResponse, error)
@@ -53,6 +56,8 @@ type NotificationInternalAPIClient interface {
 	InternalSendTokenStoreExpiredEmail(ctx context.Context, in *InternalSendTokenStoreExpiredEmailRequest, opts ...grpc.CallOption) (*InternalSendTokenStoreExpiredEmailResponse, error)
 	InternalSendWelcomeUserEmail(ctx context.Context, in *InternalSendWelcomeUserEmailRequest, opts ...grpc.CallOption) (*InternalSendWelcomeUserEmailResponse, error)
 	InternalSendCreditUtilizationAlertEmail(ctx context.Context, in *InternalSendCreditUtilizationAlertEmailRequest, opts ...grpc.CallOption) (*InternalSendCreditUtilizationAlertEmailResponse, error)
+	InternalSendLowWalletBalanceAlertEmail(ctx context.Context, in *InternalSendLowWalletBalanceAlertEmailRequest, opts ...grpc.CallOption) (*InternalSendLowWalletBalanceAlertEmailResponse, error)
+	InternalSendLowCreditBalanceAlertEmail(ctx context.Context, in *InternalSendLowCreditBalanceAlertEmailRequest, opts ...grpc.CallOption) (*InternalSendLowCreditBalanceAlertEmailResponse, error)
 	InternalSendOrderPaymentFailedEmail(ctx context.Context, in *InternalSendOrderPaymentFailedEmailRequest, opts ...grpc.CallOption) (*InternalSendOrderPaymentFailedEmailResponse, error)
 	InternalSendEconomyCoverageHoldEmail(ctx context.Context, in *InternalSendEconomyCoverageHoldEmailRequest, opts ...grpc.CallOption) (*InternalSendEconomyCoverageHoldEmailResponse, error)
 	InternalSendPaymentResolutionBlockedEmail(ctx context.Context, in *InternalSendPaymentResolutionBlockedEmailRequest, opts ...grpc.CallOption) (*InternalSendPaymentResolutionBlockedEmailResponse, error)
@@ -187,6 +192,26 @@ func (c *notificationInternalAPIClient) InternalSendCreditUtilizationAlertEmail(
 	return out, nil
 }
 
+func (c *notificationInternalAPIClient) InternalSendLowWalletBalanceAlertEmail(ctx context.Context, in *InternalSendLowWalletBalanceAlertEmailRequest, opts ...grpc.CallOption) (*InternalSendLowWalletBalanceAlertEmailResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InternalSendLowWalletBalanceAlertEmailResponse)
+	err := c.cc.Invoke(ctx, NotificationInternalAPI_InternalSendLowWalletBalanceAlertEmail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationInternalAPIClient) InternalSendLowCreditBalanceAlertEmail(ctx context.Context, in *InternalSendLowCreditBalanceAlertEmailRequest, opts ...grpc.CallOption) (*InternalSendLowCreditBalanceAlertEmailResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InternalSendLowCreditBalanceAlertEmailResponse)
+	err := c.cc.Invoke(ctx, NotificationInternalAPI_InternalSendLowCreditBalanceAlertEmail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *notificationInternalAPIClient) InternalSendOrderPaymentFailedEmail(ctx context.Context, in *InternalSendOrderPaymentFailedEmailRequest, opts ...grpc.CallOption) (*InternalSendOrderPaymentFailedEmailResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(InternalSendOrderPaymentFailedEmailResponse)
@@ -231,6 +256,7 @@ func (c *notificationInternalAPIClient) InternalSendEmail(ctx context.Context, i
 // All implementations should embed UnimplementedNotificationInternalAPIServer
 // for forward compatibility.
 type NotificationInternalAPIServer interface {
+	// Store an unread inbox message for one user. Does not send push or email.
 	InternalSendInbox(context.Context, *InternalSendInboxRequest) (*InternalSendInboxResponse, error)
 	InternalSendTeamInvitationEmail(context.Context, *InternalSendTeamInvitationEmailRequest) (*InternalSendTeamInvitationEmailResponse, error)
 	InternalSendVerificationEmail(context.Context, *InternalSendVerificationEmailRequest) (*InternalSendVerificationEmailResponse, error)
@@ -243,6 +269,8 @@ type NotificationInternalAPIServer interface {
 	InternalSendTokenStoreExpiredEmail(context.Context, *InternalSendTokenStoreExpiredEmailRequest) (*InternalSendTokenStoreExpiredEmailResponse, error)
 	InternalSendWelcomeUserEmail(context.Context, *InternalSendWelcomeUserEmailRequest) (*InternalSendWelcomeUserEmailResponse, error)
 	InternalSendCreditUtilizationAlertEmail(context.Context, *InternalSendCreditUtilizationAlertEmailRequest) (*InternalSendCreditUtilizationAlertEmailResponse, error)
+	InternalSendLowWalletBalanceAlertEmail(context.Context, *InternalSendLowWalletBalanceAlertEmailRequest) (*InternalSendLowWalletBalanceAlertEmailResponse, error)
+	InternalSendLowCreditBalanceAlertEmail(context.Context, *InternalSendLowCreditBalanceAlertEmailRequest) (*InternalSendLowCreditBalanceAlertEmailResponse, error)
 	InternalSendOrderPaymentFailedEmail(context.Context, *InternalSendOrderPaymentFailedEmailRequest) (*InternalSendOrderPaymentFailedEmailResponse, error)
 	InternalSendEconomyCoverageHoldEmail(context.Context, *InternalSendEconomyCoverageHoldEmailRequest) (*InternalSendEconomyCoverageHoldEmailResponse, error)
 	InternalSendPaymentResolutionBlockedEmail(context.Context, *InternalSendPaymentResolutionBlockedEmailRequest) (*InternalSendPaymentResolutionBlockedEmailResponse, error)
@@ -291,6 +319,12 @@ func (UnimplementedNotificationInternalAPIServer) InternalSendWelcomeUserEmail(c
 }
 func (UnimplementedNotificationInternalAPIServer) InternalSendCreditUtilizationAlertEmail(context.Context, *InternalSendCreditUtilizationAlertEmailRequest) (*InternalSendCreditUtilizationAlertEmailResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method InternalSendCreditUtilizationAlertEmail not implemented")
+}
+func (UnimplementedNotificationInternalAPIServer) InternalSendLowWalletBalanceAlertEmail(context.Context, *InternalSendLowWalletBalanceAlertEmailRequest) (*InternalSendLowWalletBalanceAlertEmailResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method InternalSendLowWalletBalanceAlertEmail not implemented")
+}
+func (UnimplementedNotificationInternalAPIServer) InternalSendLowCreditBalanceAlertEmail(context.Context, *InternalSendLowCreditBalanceAlertEmailRequest) (*InternalSendLowCreditBalanceAlertEmailResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method InternalSendLowCreditBalanceAlertEmail not implemented")
 }
 func (UnimplementedNotificationInternalAPIServer) InternalSendOrderPaymentFailedEmail(context.Context, *InternalSendOrderPaymentFailedEmailRequest) (*InternalSendOrderPaymentFailedEmailResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method InternalSendOrderPaymentFailedEmail not implemented")
@@ -540,6 +574,42 @@ func _NotificationInternalAPI_InternalSendCreditUtilizationAlertEmail_Handler(sr
 	return interceptor(ctx, in, info, handler)
 }
 
+func _NotificationInternalAPI_InternalSendLowWalletBalanceAlertEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InternalSendLowWalletBalanceAlertEmailRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationInternalAPIServer).InternalSendLowWalletBalanceAlertEmail(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotificationInternalAPI_InternalSendLowWalletBalanceAlertEmail_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationInternalAPIServer).InternalSendLowWalletBalanceAlertEmail(ctx, req.(*InternalSendLowWalletBalanceAlertEmailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotificationInternalAPI_InternalSendLowCreditBalanceAlertEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InternalSendLowCreditBalanceAlertEmailRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationInternalAPIServer).InternalSendLowCreditBalanceAlertEmail(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotificationInternalAPI_InternalSendLowCreditBalanceAlertEmail_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationInternalAPIServer).InternalSendLowCreditBalanceAlertEmail(ctx, req.(*InternalSendLowCreditBalanceAlertEmailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _NotificationInternalAPI_InternalSendOrderPaymentFailedEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(InternalSendOrderPaymentFailedEmailRequest)
 	if err := dec(in); err != nil {
@@ -666,6 +736,14 @@ var NotificationInternalAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "InternalSendCreditUtilizationAlertEmail",
 			Handler:    _NotificationInternalAPI_InternalSendCreditUtilizationAlertEmail_Handler,
+		},
+		{
+			MethodName: "InternalSendLowWalletBalanceAlertEmail",
+			Handler:    _NotificationInternalAPI_InternalSendLowWalletBalanceAlertEmail_Handler,
+		},
+		{
+			MethodName: "InternalSendLowCreditBalanceAlertEmail",
+			Handler:    _NotificationInternalAPI_InternalSendLowCreditBalanceAlertEmail_Handler,
 		},
 		{
 			MethodName: "InternalSendOrderPaymentFailedEmail",
