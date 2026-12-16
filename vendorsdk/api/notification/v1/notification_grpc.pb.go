@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	NotificationWebAPI_UserListInboxMessages_FullMethodName      = "/api.notification.v1.NotificationWebAPI/UserListInboxMessages"
+	NotificationWebAPI_UserGetUnreadInboxCount_FullMethodName    = "/api.notification.v1.NotificationWebAPI/UserGetUnreadInboxCount"
 	NotificationWebAPI_UserGetInboxMessageByID_FullMethodName    = "/api.notification.v1.NotificationWebAPI/UserGetInboxMessageByID"
 	NotificationWebAPI_UserMarkAllInboxAsRead_FullMethodName     = "/api.notification.v1.NotificationWebAPI/UserMarkAllInboxAsRead"
 	NotificationWebAPI_UserDeleteInboxMessageByID_FullMethodName = "/api.notification.v1.NotificationWebAPI/UserDeleteInboxMessageByID"
@@ -31,6 +32,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type NotificationWebAPIClient interface {
 	UserListInboxMessages(ctx context.Context, in *UserListInboxMessagesRequest, opts ...grpc.CallOption) (*UserListInboxMessagesResponse, error)
+	// Counts unread personal and team messages for the current user.
+	UserGetUnreadInboxCount(ctx context.Context, in *UserGetUnreadInboxCountRequest, opts ...grpc.CallOption) (*UserGetUnreadInboxCountResponse, error)
 	// Opening a message marks it as read for the current user.
 	UserGetInboxMessageByID(ctx context.Context, in *UserGetInboxMessageByIDRequest, opts ...grpc.CallOption) (*UserGetInboxMessageByIDResponse, error)
 	UserMarkAllInboxAsRead(ctx context.Context, in *UserMarkAllInboxAsReadRequest, opts ...grpc.CallOption) (*UserMarkAllInboxAsReadResponse, error)
@@ -50,6 +53,16 @@ func (c *notificationWebAPIClient) UserListInboxMessages(ctx context.Context, in
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UserListInboxMessagesResponse)
 	err := c.cc.Invoke(ctx, NotificationWebAPI_UserListInboxMessages_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationWebAPIClient) UserGetUnreadInboxCount(ctx context.Context, in *UserGetUnreadInboxCountRequest, opts ...grpc.CallOption) (*UserGetUnreadInboxCountResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserGetUnreadInboxCountResponse)
+	err := c.cc.Invoke(ctx, NotificationWebAPI_UserGetUnreadInboxCount_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -101,6 +114,8 @@ func (c *notificationWebAPIClient) UserSubscribeEmailTopic(ctx context.Context, 
 // for forward compatibility.
 type NotificationWebAPIServer interface {
 	UserListInboxMessages(context.Context, *UserListInboxMessagesRequest) (*UserListInboxMessagesResponse, error)
+	// Counts unread personal and team messages for the current user.
+	UserGetUnreadInboxCount(context.Context, *UserGetUnreadInboxCountRequest) (*UserGetUnreadInboxCountResponse, error)
 	// Opening a message marks it as read for the current user.
 	UserGetInboxMessageByID(context.Context, *UserGetInboxMessageByIDRequest) (*UserGetInboxMessageByIDResponse, error)
 	UserMarkAllInboxAsRead(context.Context, *UserMarkAllInboxAsReadRequest) (*UserMarkAllInboxAsReadResponse, error)
@@ -117,6 +132,9 @@ type UnimplementedNotificationWebAPIServer struct{}
 
 func (UnimplementedNotificationWebAPIServer) UserListInboxMessages(context.Context, *UserListInboxMessagesRequest) (*UserListInboxMessagesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UserListInboxMessages not implemented")
+}
+func (UnimplementedNotificationWebAPIServer) UserGetUnreadInboxCount(context.Context, *UserGetUnreadInboxCountRequest) (*UserGetUnreadInboxCountResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UserGetUnreadInboxCount not implemented")
 }
 func (UnimplementedNotificationWebAPIServer) UserGetInboxMessageByID(context.Context, *UserGetInboxMessageByIDRequest) (*UserGetInboxMessageByIDResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UserGetInboxMessageByID not implemented")
@@ -164,6 +182,24 @@ func _NotificationWebAPI_UserListInboxMessages_Handler(srv interface{}, ctx cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(NotificationWebAPIServer).UserListInboxMessages(ctx, req.(*UserListInboxMessagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotificationWebAPI_UserGetUnreadInboxCount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserGetUnreadInboxCountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationWebAPIServer).UserGetUnreadInboxCount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotificationWebAPI_UserGetUnreadInboxCount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationWebAPIServer).UserGetUnreadInboxCount(ctx, req.(*UserGetUnreadInboxCountRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -250,6 +286,10 @@ var NotificationWebAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UserListInboxMessages",
 			Handler:    _NotificationWebAPI_UserListInboxMessages_Handler,
+		},
+		{
+			MethodName: "UserGetUnreadInboxCount",
+			Handler:    _NotificationWebAPI_UserGetUnreadInboxCount_Handler,
 		},
 		{
 			MethodName: "UserGetInboxMessageByID",
