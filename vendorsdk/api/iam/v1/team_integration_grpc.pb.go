@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	TeamInternalAPI_InternalListActiveTeamMembers_FullMethodName                       = "/api.iam.v1.TeamInternalAPI/InternalListActiveTeamMembers"
 	TeamInternalAPI_InternalCheckTeamMember_FullMethodName                             = "/api.iam.v1.TeamInternalAPI/InternalCheckTeamMember"
 	TeamInternalAPI_InternalListAccessibleScope_FullMethodName                         = "/api.iam.v1.TeamInternalAPI/InternalListAccessibleScope"
 	TeamInternalAPI_InternalListTeamIDByLegacyCode_FullMethodName                      = "/api.iam.v1.TeamInternalAPI/InternalListTeamIDByLegacyCode"
@@ -38,6 +39,8 @@ const (
 //
 // TeamInternalAPI is the internal API for team
 type TeamInternalAPIClient interface {
+	// Enumerate active (team_id, user_id) pairs in key order, up to 1000 per page.
+	InternalListActiveTeamMembers(ctx context.Context, in *InternalListActiveTeamMembersRequest, opts ...grpc.CallOption) (*InternalListActiveTeamMembersResponse, error)
 	// CheckTeamMember is used to check if a user is a team member
 	InternalCheckTeamMember(ctx context.Context, in *InternalCheckTeamMemberRequest, opts ...grpc.CallOption) (*InternalCheckTeamMemberResponse, error)
 	// ListAccessibleScope is used to list all accessible scopes for a team member
@@ -59,6 +62,16 @@ type teamInternalAPIClient struct {
 
 func NewTeamInternalAPIClient(cc grpc.ClientConnInterface) TeamInternalAPIClient {
 	return &teamInternalAPIClient{cc}
+}
+
+func (c *teamInternalAPIClient) InternalListActiveTeamMembers(ctx context.Context, in *InternalListActiveTeamMembersRequest, opts ...grpc.CallOption) (*InternalListActiveTeamMembersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InternalListActiveTeamMembersResponse)
+	err := c.cc.Invoke(ctx, TeamInternalAPI_InternalListActiveTeamMembers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *teamInternalAPIClient) InternalCheckTeamMember(ctx context.Context, in *InternalCheckTeamMemberRequest, opts ...grpc.CallOption) (*InternalCheckTeamMemberResponse, error) {
@@ -177,6 +190,8 @@ func (c *teamInternalAPIClient) InternalPostMigrationUpdateStoreIDOfTeamStoreMem
 //
 // TeamInternalAPI is the internal API for team
 type TeamInternalAPIServer interface {
+	// Enumerate active (team_id, user_id) pairs in key order, up to 1000 per page.
+	InternalListActiveTeamMembers(context.Context, *InternalListActiveTeamMembersRequest) (*InternalListActiveTeamMembersResponse, error)
 	// CheckTeamMember is used to check if a user is a team member
 	InternalCheckTeamMember(context.Context, *InternalCheckTeamMemberRequest) (*InternalCheckTeamMemberResponse, error)
 	// ListAccessibleScope is used to list all accessible scopes for a team member
@@ -199,6 +214,9 @@ type TeamInternalAPIServer interface {
 // pointer dereference when methods are called.
 type UnimplementedTeamInternalAPIServer struct{}
 
+func (UnimplementedTeamInternalAPIServer) InternalListActiveTeamMembers(context.Context, *InternalListActiveTeamMembersRequest) (*InternalListActiveTeamMembersResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method InternalListActiveTeamMembers not implemented")
+}
 func (UnimplementedTeamInternalAPIServer) InternalCheckTeamMember(context.Context, *InternalCheckTeamMemberRequest) (*InternalCheckTeamMemberResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method InternalCheckTeamMember not implemented")
 }
@@ -250,6 +268,24 @@ func RegisterTeamInternalAPIServer(s grpc.ServiceRegistrar, srv TeamInternalAPIS
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&TeamInternalAPI_ServiceDesc, srv)
+}
+
+func _TeamInternalAPI_InternalListActiveTeamMembers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InternalListActiveTeamMembersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TeamInternalAPIServer).InternalListActiveTeamMembers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TeamInternalAPI_InternalListActiveTeamMembers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TeamInternalAPIServer).InternalListActiveTeamMembers(ctx, req.(*InternalListActiveTeamMembersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _TeamInternalAPI_InternalCheckTeamMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -457,6 +493,10 @@ var TeamInternalAPI_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "api.iam.v1.TeamInternalAPI",
 	HandlerType: (*TeamInternalAPIServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "InternalListActiveTeamMembers",
+			Handler:    _TeamInternalAPI_InternalListActiveTeamMembers_Handler,
+		},
 		{
 			MethodName: "InternalCheckTeamMember",
 			Handler:    _TeamInternalAPI_InternalCheckTeamMember_Handler,
