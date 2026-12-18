@@ -19,18 +19,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	NotificationWebAPI_UserListInboxMessages_FullMethodName      = "/api.notification.v1.NotificationWebAPI/UserListInboxMessages"
-	NotificationWebAPI_UserGetUnreadInboxCount_FullMethodName    = "/api.notification.v1.NotificationWebAPI/UserGetUnreadInboxCount"
-	NotificationWebAPI_UserGetInboxMessageByID_FullMethodName    = "/api.notification.v1.NotificationWebAPI/UserGetInboxMessageByID"
-	NotificationWebAPI_UserMarkAllInboxAsRead_FullMethodName     = "/api.notification.v1.NotificationWebAPI/UserMarkAllInboxAsRead"
-	NotificationWebAPI_UserDeleteInboxMessageByID_FullMethodName = "/api.notification.v1.NotificationWebAPI/UserDeleteInboxMessageByID"
-	NotificationWebAPI_UserSubscribeEmailTopic_FullMethodName    = "/api.notification.v1.NotificationWebAPI/UserSubscribeEmailTopic"
+	NotificationWebAPI_UserListActiveAnnouncements_FullMethodName = "/api.notification.v1.NotificationWebAPI/UserListActiveAnnouncements"
+	NotificationWebAPI_UserListInboxMessages_FullMethodName       = "/api.notification.v1.NotificationWebAPI/UserListInboxMessages"
+	NotificationWebAPI_UserGetUnreadInboxCount_FullMethodName     = "/api.notification.v1.NotificationWebAPI/UserGetUnreadInboxCount"
+	NotificationWebAPI_UserGetInboxMessageByID_FullMethodName     = "/api.notification.v1.NotificationWebAPI/UserGetInboxMessageByID"
+	NotificationWebAPI_UserMarkAllInboxAsRead_FullMethodName      = "/api.notification.v1.NotificationWebAPI/UserMarkAllInboxAsRead"
+	NotificationWebAPI_UserDeleteInboxMessageByID_FullMethodName  = "/api.notification.v1.NotificationWebAPI/UserDeleteInboxMessageByID"
+	NotificationWebAPI_UserSubscribeEmailTopic_FullMethodName     = "/api.notification.v1.NotificationWebAPI/UserSubscribeEmailTopic"
 )
 
 // NotificationWebAPIClient is the client API for NotificationWebAPI service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type NotificationWebAPIClient interface {
+	UserListActiveAnnouncements(ctx context.Context, in *UserListActiveAnnouncementsRequest, opts ...grpc.CallOption) (*UserListActiveAnnouncementsResponse, error)
 	UserListInboxMessages(ctx context.Context, in *UserListInboxMessagesRequest, opts ...grpc.CallOption) (*UserListInboxMessagesResponse, error)
 	// Counts unread personal and team messages for the current user.
 	UserGetUnreadInboxCount(ctx context.Context, in *UserGetUnreadInboxCountRequest, opts ...grpc.CallOption) (*UserGetUnreadInboxCountResponse, error)
@@ -47,6 +49,16 @@ type notificationWebAPIClient struct {
 
 func NewNotificationWebAPIClient(cc grpc.ClientConnInterface) NotificationWebAPIClient {
 	return &notificationWebAPIClient{cc}
+}
+
+func (c *notificationWebAPIClient) UserListActiveAnnouncements(ctx context.Context, in *UserListActiveAnnouncementsRequest, opts ...grpc.CallOption) (*UserListActiveAnnouncementsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserListActiveAnnouncementsResponse)
+	err := c.cc.Invoke(ctx, NotificationWebAPI_UserListActiveAnnouncements_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *notificationWebAPIClient) UserListInboxMessages(ctx context.Context, in *UserListInboxMessagesRequest, opts ...grpc.CallOption) (*UserListInboxMessagesResponse, error) {
@@ -113,6 +125,7 @@ func (c *notificationWebAPIClient) UserSubscribeEmailTopic(ctx context.Context, 
 // All implementations should embed UnimplementedNotificationWebAPIServer
 // for forward compatibility.
 type NotificationWebAPIServer interface {
+	UserListActiveAnnouncements(context.Context, *UserListActiveAnnouncementsRequest) (*UserListActiveAnnouncementsResponse, error)
 	UserListInboxMessages(context.Context, *UserListInboxMessagesRequest) (*UserListInboxMessagesResponse, error)
 	// Counts unread personal and team messages for the current user.
 	UserGetUnreadInboxCount(context.Context, *UserGetUnreadInboxCountRequest) (*UserGetUnreadInboxCountResponse, error)
@@ -130,6 +143,9 @@ type NotificationWebAPIServer interface {
 // pointer dereference when methods are called.
 type UnimplementedNotificationWebAPIServer struct{}
 
+func (UnimplementedNotificationWebAPIServer) UserListActiveAnnouncements(context.Context, *UserListActiveAnnouncementsRequest) (*UserListActiveAnnouncementsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UserListActiveAnnouncements not implemented")
+}
 func (UnimplementedNotificationWebAPIServer) UserListInboxMessages(context.Context, *UserListInboxMessagesRequest) (*UserListInboxMessagesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UserListInboxMessages not implemented")
 }
@@ -166,6 +182,24 @@ func RegisterNotificationWebAPIServer(s grpc.ServiceRegistrar, srv NotificationW
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&NotificationWebAPI_ServiceDesc, srv)
+}
+
+func _NotificationWebAPI_UserListActiveAnnouncements_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserListActiveAnnouncementsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationWebAPIServer).UserListActiveAnnouncements(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotificationWebAPI_UserListActiveAnnouncements_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationWebAPIServer).UserListActiveAnnouncements(ctx, req.(*UserListActiveAnnouncementsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _NotificationWebAPI_UserListInboxMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -283,6 +317,10 @@ var NotificationWebAPI_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "api.notification.v1.NotificationWebAPI",
 	HandlerType: (*NotificationWebAPIServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "UserListActiveAnnouncements",
+			Handler:    _NotificationWebAPI_UserListActiveAnnouncements_Handler,
+		},
 		{
 			MethodName: "UserListInboxMessages",
 			Handler:    _NotificationWebAPI_UserListInboxMessages_Handler,
