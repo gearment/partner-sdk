@@ -502,7 +502,7 @@ func (NotificationStatus) EnumDescriptor() ([]byte, []int) {
 	return file_api_notification_v1_notification_data_proto_rawDescGZIP(), []int{8}
 }
 
-// Visible to all signed-in users during [start_time, end_time).
+// Visible to all signed-in users from start_time until end_time (exclusive), or indefinitely if omitted.
 type Announcement struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	AnnouncementId string                 `protobuf:"bytes,1,opt,name=announcement_id,json=announcementId,proto3" json:"announcement_id,omitempty"`
