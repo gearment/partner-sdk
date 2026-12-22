@@ -56,6 +56,7 @@ const (
 	OrderAdminAPI_StaffExportOrder_FullMethodName                       = "/api.pod.v1.OrderAdminAPI/StaffExportOrder"
 	OrderAdminAPI_StaffExportOrderItems_FullMethodName                  = "/api.pod.v1.OrderAdminAPI/StaffExportOrderItems"
 	OrderAdminAPI_StaffExportOrderUnits_FullMethodName                  = "/api.pod.v1.OrderAdminAPI/StaffExportOrderUnits"
+	OrderAdminAPI_StaffUpdateOrderExportSession_FullMethodName          = "/api.pod.v1.OrderAdminAPI/StaffUpdateOrderExportSession"
 	OrderAdminAPI_StaffListColorForOrderDraftFilter_FullMethodName      = "/api.pod.v1.OrderAdminAPI/StaffListColorForOrderDraftFilter"
 	OrderAdminAPI_StaffListSizeForOrderDraftFilter_FullMethodName       = "/api.pod.v1.OrderAdminAPI/StaffListSizeForOrderDraftFilter"
 	OrderAdminAPI_StaffCancelMultiOrder_FullMethodName                  = "/api.pod.v1.OrderAdminAPI/StaffCancelMultiOrder"
@@ -119,6 +120,9 @@ type OrderAdminAPIClient interface {
 	StaffExportOrder(ctx context.Context, in *StaffExportOrderRequest, opts ...grpc.CallOption) (*v1.FileAttachmentOrMessageResponse, error)
 	StaffExportOrderItems(ctx context.Context, in *StaffExportOrderItemsRequest, opts ...grpc.CallOption) (*v1.FileAttachmentOrMessageResponse, error)
 	StaffExportOrderUnits(ctx context.Context, in *StaffExportOrderUnitsRequest, opts ...grpc.CallOption) (*v1.FileAttachmentOrMessageResponse, error)
+	// Mark your own pending or in-progress export as failed after its worker has stopped.
+	// This does not cancel the Temporal workflow.
+	StaffUpdateOrderExportSession(ctx context.Context, in *StaffUpdateOrderExportSessionRequest, opts ...grpc.CallOption) (*StaffUpdateOrderExportSessionResponse, error)
 	StaffListColorForOrderDraftFilter(ctx context.Context, in *StaffListColorForOrderDraftFilterRequest, opts ...grpc.CallOption) (*StaffListColorForOrderDraftFilterResponse, error)
 	StaffListSizeForOrderDraftFilter(ctx context.Context, in *StaffListSizeForOrderDraftFilterRequest, opts ...grpc.CallOption) (*StaffListSizeForOrderDraftFilterResponse, error)
 	StaffCancelMultiOrder(ctx context.Context, in *StaffCancelMultiOrderRequest, opts ...grpc.CallOption) (*StaffCancelMultiOrderResponse, error)
@@ -518,6 +522,16 @@ func (c *orderAdminAPIClient) StaffExportOrderUnits(ctx context.Context, in *Sta
 	return out, nil
 }
 
+func (c *orderAdminAPIClient) StaffUpdateOrderExportSession(ctx context.Context, in *StaffUpdateOrderExportSessionRequest, opts ...grpc.CallOption) (*StaffUpdateOrderExportSessionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StaffUpdateOrderExportSessionResponse)
+	err := c.cc.Invoke(ctx, OrderAdminAPI_StaffUpdateOrderExportSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *orderAdminAPIClient) StaffListColorForOrderDraftFilter(ctx context.Context, in *StaffListColorForOrderDraftFilterRequest, opts ...grpc.CallOption) (*StaffListColorForOrderDraftFilterResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(StaffListColorForOrderDraftFilterResponse)
@@ -759,6 +773,9 @@ type OrderAdminAPIServer interface {
 	StaffExportOrder(context.Context, *StaffExportOrderRequest) (*v1.FileAttachmentOrMessageResponse, error)
 	StaffExportOrderItems(context.Context, *StaffExportOrderItemsRequest) (*v1.FileAttachmentOrMessageResponse, error)
 	StaffExportOrderUnits(context.Context, *StaffExportOrderUnitsRequest) (*v1.FileAttachmentOrMessageResponse, error)
+	// Mark your own pending or in-progress export as failed after its worker has stopped.
+	// This does not cancel the Temporal workflow.
+	StaffUpdateOrderExportSession(context.Context, *StaffUpdateOrderExportSessionRequest) (*StaffUpdateOrderExportSessionResponse, error)
 	StaffListColorForOrderDraftFilter(context.Context, *StaffListColorForOrderDraftFilterRequest) (*StaffListColorForOrderDraftFilterResponse, error)
 	StaffListSizeForOrderDraftFilter(context.Context, *StaffListSizeForOrderDraftFilterRequest) (*StaffListSizeForOrderDraftFilterResponse, error)
 	StaffCancelMultiOrder(context.Context, *StaffCancelMultiOrderRequest) (*StaffCancelMultiOrderResponse, error)
@@ -895,6 +912,9 @@ func (UnimplementedOrderAdminAPIServer) StaffExportOrderItems(context.Context, *
 }
 func (UnimplementedOrderAdminAPIServer) StaffExportOrderUnits(context.Context, *StaffExportOrderUnitsRequest) (*v1.FileAttachmentOrMessageResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method StaffExportOrderUnits not implemented")
+}
+func (UnimplementedOrderAdminAPIServer) StaffUpdateOrderExportSession(context.Context, *StaffUpdateOrderExportSessionRequest) (*StaffUpdateOrderExportSessionResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method StaffUpdateOrderExportSession not implemented")
 }
 func (UnimplementedOrderAdminAPIServer) StaffListColorForOrderDraftFilter(context.Context, *StaffListColorForOrderDraftFilterRequest) (*StaffListColorForOrderDraftFilterResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method StaffListColorForOrderDraftFilter not implemented")
@@ -1617,6 +1637,24 @@ func _OrderAdminAPI_StaffExportOrderUnits_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrderAdminAPI_StaffUpdateOrderExportSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StaffUpdateOrderExportSessionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderAdminAPIServer).StaffUpdateOrderExportSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrderAdminAPI_StaffUpdateOrderExportSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderAdminAPIServer).StaffUpdateOrderExportSession(ctx, req.(*StaffUpdateOrderExportSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OrderAdminAPI_StaffListColorForOrderDraftFilter_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StaffListColorForOrderDraftFilterRequest)
 	if err := dec(in); err != nil {
@@ -2123,6 +2161,10 @@ var OrderAdminAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "StaffExportOrderUnits",
 			Handler:    _OrderAdminAPI_StaffExportOrderUnits_Handler,
+		},
+		{
+			MethodName: "StaffUpdateOrderExportSession",
+			Handler:    _OrderAdminAPI_StaffUpdateOrderExportSession_Handler,
 		},
 		{
 			MethodName: "StaffListColorForOrderDraftFilter",
